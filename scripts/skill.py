@@ -97,9 +97,6 @@ def get_today_agenda() -> list:
     
     # 获取今天和明天的日期
     today = date.today()
-    tomorrow = date.today()
-    
-    # 计算下一天
     from datetime import timedelta
     tomorrow = today + timedelta(days=1)
     
@@ -108,9 +105,10 @@ def get_today_agenda() -> list:
     end_time = tomorrow.strftime("%Y-%m-%d")
     
     result = run_larksuite_cli([
-        "calendar", "agenda",
+        "calendar", "+agenda",
         "--start", start_time,
-        "--end", end_time
+        "--end", end_time,
+        "--format", "json"
     ])
     
     if "error" in result:
@@ -132,7 +130,10 @@ def get_pending_tasks() -> list:
     """获取未完成的任务"""
     print_info("正在获取未完成任务...")
     
-    result = run_larksuite_cli(["task", "+list"])
+    result = run_larksuite_cli([
+        "task", "+get-my-tasks",
+        "--format", "json"
+    ])
     
     if "error" in result:
         print_error(f"获取任务失败: {result['error']}")
